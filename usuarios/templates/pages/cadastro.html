@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Criar conta | Sabores Caseiros{% endblock %}
+
+{% block content %}
+<section class="page-wrap auth-layout">
+    <div class="auth-card">
+        <p class="eyebrow">Faça parte da nossa cozinha</p>
+        <h1>Criar conta</h1>
+        <p>Cadastre-se para enviar receitas e ideias para o catálogo.</p>
+        {% if messages %}
+            {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+        {% endif %}
+        <form action="{% url 'cadastro' %}" method="post">
+            {% csrf_token %}
+            <div class="form-field">
+                <label for="username">Nome de usuário</label>
+                <input type="text" name="username" id="username" autocomplete="username" required>
+            </div>
+            <div class="form-field">
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email" autocomplete="email" required>
+            </div>
+            <div class="form-field">
+                <label for="senha">Senha</label>
+                <input type="password" name="senha" id="senha" autocomplete="new-password" required>
+            </div>
+            <div class="form-field">
+                <label for="confirmar_senha">Confirmar senha</label>
+                <input type="password" name="confirmar_senha" id="confirmar_senha" autocomplete="new-password" required>
+            </div>
+            <button class="button" type="submit">Criar conta</button>
+        </form>
+        <div class="auth-links">
+            <a href="{% url 'login' %}">Já tem uma conta? Faça login</a>
+            <a href="{% url 'home' %}">Continuar sem login</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Perfil | Sabores Caseiros{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <div>
+        <p class="eyebrow">Seu espaço no catálogo</p>
+        <h1 class="page-title">Olá, {{ user.username }}</h1>
+        <p>Encontre aqui as receitas que você salvou para preparar depois.</p>
+        <h2 class="section-heading">Minhas receitas favoritas</h2>
+        <div class="recipe-grid">
+            {% for favorito in favoritos %}
+            <article class="recipe-card">
+                <a href="{% url 'exibir_receita' favorito.receita.id %}">
+                    <img src="{{ favorito.receita.imagem_url }}" alt="{{ favorito.receita.nome }}" loading="lazy">
+                    <div class="recipe-card-content">
+                        <h2>{{ favorito.receita.nome }}</h2>
+                        {% if favorito.receita.categoria %}<p>{{ favorito.receita.categoria.nome }}</p>{% endif %}
+                        <span class="text-link">Ver receita</span>
+                    </div>
+                </a>
+            </article>
+            {% empty %}
+            <p class="empty-state">Você ainda não salvou receitas. Abra uma receita e escolha “Salvar nos favoritos”.</p>
+            {% endfor %}
+        </div>
+        <h2 class="section-heading profile-section">Receitas preparadas</h2>
+        <div class="recipe-grid">
+            {% for marcada in preparadas %}
+            <article class="recipe-card">
+                <a href="{% url 'exibir_receita' marcada.receita.id %}">
+                    <img src="{{ marcada.receita.imagem_url }}" alt="{{ marcada.receita.nome }}" loading="lazy">
+                    <div class="recipe-card-content">
+                        <h2>{{ marcada.receita.nome }}</h2>
+                        <p>Preparada em {{ marcada.preparada_em|date:"d/m/Y" }}</p>
+                    </div>
+                </a>
+            </article>
+            {% empty %}
+            <p class="empty-state">Nenhuma receita marcada como preparada.</p>
+            {% endfor %}
+        </div>
+        <h2 class="section-heading profile-section">Histórico de visualizações</h2>
+        <div class="recipe-grid">
+            {% for acesso in historico %}
+            <article class="recipe-card">
+                <a href="{% url 'exibir_receita' acesso.receita.id %}">
+                    <img src="{{ acesso.receita.imagem_url }}" alt="{{ acesso.receita.nome }}" loading="lazy">
+                    <div class="recipe-card-content">
+                        <h2>{{ acesso.receita.nome }}</h2>
+                        <p>Visto em {{ acesso.visualizada_em|date:"d/m/Y H:i" }}</p>
+                    </div>
+                </a>
+            </article>
+            {% empty %}
+            <p class="empty-state">Seu histórico aparecerá após visitar uma receita.</p>
+            {% endfor %}
+        </div>
+        <a class="button button-secondary" href="{% url 'home' %}">Voltar ao início</a>
+    </div>
+</section>
+{% endblock %}

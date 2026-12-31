@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Adicionar receita | Sabores Caseiros{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <p class="eyebrow">Compartilhe um sabor de casa</p>
+    <h1 class="page-title">Adicionar receita</h1>
+    <p class="page-intro">Conte como preparar sua receita favorita e inclua tempo, rendimento e dificuldade. Ela será revisada antes de aparecer no catálogo.</p>
+    <div class="form-card">
+        {% if messages %}
+            {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+        {% endif %}
+        <form method="post" action="{% url 'adicionar_receita' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="button-row">
+                <button class="button" type="submit">Enviar receita</button>
+                <a class="button button-secondary" href="{% url 'acesso' %}">Voltar às receitas</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,119 +1,199 @@
-<!-- templates/receita_detail.html -->
-<!DOCTYPE html>
-<html lang="pt-br">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <title>{{ receita.nome }}</title>
-    <style>
-body {
-    font-family: 'Arial', sans-serif;
-    line-height: 1.6; /* Ajustando o espaçamento entre as linhas */
-    margin: 0; /* Removendo a margem padrão do body */
-    background-color: papayawhip;
-}
+{% block title %}{{ receita.nome }} | Sabores Caseiros{% endblock %}
 
-header {
-    text-align: center;
-    background-color: darkorange;
-    padding: 1em;
-}
-
-.recipe-ingredients {
-    display: flex;
-    flex-direction: column;
-    max-width: 800px;
-    margin: 20px auto;
-    align-items: center; /* Centralizando verticalmente */
-}
-
-.recipe-ingredients img {
-    max-width: 100%; /* Ajustando a largura máxima */
-    height: auto;
-    margin: auto;
-    margin-right: 20px;
-
-}
-
-.recipe-ingredients div {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    margin: auto;
-}
-.recipe-ingredients
-.recipe-ingredients div h2 {
-    margin-bottom: 10px;
-    font-size: 32px; /* Aumentando o tamanho da fonte */
-}
-
-.recipe-ingredients div ul,
-.recipe-ingredients div ol,
-.recipe-ingredients div li,
-.recipe-ingredients div p {
-    font-size: 24px; /* Ajustando o tamanho da fonte */
-    margin: 0;
-    list-style-type: none;
-
-}
-
-.recipe-ingredients div div {
-    display: flex;
-    margin-top: 10px;
-
-}
-
-
-
-footer {
-    text-align: center;
-    margin-top: 20px;
-    background-color: papayawhip;
-    padding: 1em;
-    width: 100%;
-    font-size: 25px;
-}
-
-    </style>
-</head>
-<body>
-    <header>
-        <h1>{{ receita.nome }}</h1>
-        <p><strong>Categoria:</strong> {{ receita.categoria.nome }}</p>
-    </header>
-    <section class="recipe-ingredients">
-    <div>
-    <img src="{{ receita.imagem }}" alt="{{ receita.nome }}">
-    <h2>Ingredientes</h2>
-    <ul>
-        {% for ingrediente in ingredientes %}
-            <li><pre>{{ ingrediente }}</pre></li>
-        {% endfor %}
-    </ul>
-</div>
-<div>
-    <h2>Modo de Preparo</h2>
-    <p>{{ receita.modo_preparo }}</p>
-<br><br>
-    {% if receita.complemento_modo_preparo  %}
-    <p>{{ receita.complemento_modo_preparo }}</p>
+{% block content %}
+<article class="page-wrap">
+    <p class="eyebrow">{{ receita.categoria.nome|default:"Receita caseira" }}</p>
+    <h1 class="page-title">{{ receita.nome }}</h1>
+    {% if media_avaliacoes %}
+    <p class="rating-summary"><span aria-label="{{ media_avaliacoes|floatformat:1 }} de 5 estrelas">★</span> {{ media_avaliacoes|floatformat:1 }} / 5 · {{ avaliacoes|length }} avaliação{{ avaliacoes|length|pluralize }}</p>
+    {% else %}
+    <p class="rating-summary">Ainda sem avaliações</p>
     {% endif %}
-     </div>
-    {% if receita.nome_pessoa %}
-    <h2>Informações Adicionais
-    <br>
-        Receita enviada por:
-    </h2>
-        <h2><strong>{{ receita.nome_pessoa }}</strong></h2>
-    {% endif %}
-    {% if receita.email %}
-        <h2><strong>{{ receita.email }}</strong></h2>
-    {% endif %}
+    <div class="button-row recipe-actions">
+        <a class="button button-secondary" href="{{ link_whatsapp }}" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+        <a class="button button-secondary" href="{% url 'imprimir_receita' receita.id %}" target="_blank" rel="noopener">Imprimir receita</a>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'alternar_favorito' receita.id %}">
+            {% csrf_token %}
+            <button class="button {% if favorito %}button-secondary{% endif %}" type="submit">
+                {% if favorito %}Remover dos favoritos{% else %}Salvar nos favoritos{% endif %}
+            </button>
+        </form>
+        <form method="post" action="{% url 'alternar_preparada' receita.id %}">
+            {% csrf_token %}
+            <button class="button {% if preparada %}button-secondary{% endif %}" type="submit">
+                {% if preparada %}Preparada ✓{% else %}Marcar como preparada{% endif %}
+            </button>
+        </form>
+        {% else %}
+        <a class="button button-secondary" href="{% url 'login' %}?next={{ request.path }}">Entre para salvar nos favoritos</a>
+        {% endif %}
+    </div>
+    <div class="detail-layout">
+        <div>
+            <img class="detail-photo" src="{{ receita.imagem_url }}" alt="{{ receita.nome }}">
+            {% if receita.imagem_credito %}
+            <p class="credit">Imagem: {{ receita.imagem_credito }} · <a href="{{ receita.imagem_fonte_url }}" target="_blank" rel="noopener">fonte</a> · <a href="{{ receita.imagem_licenca_url }}" target="_blank" rel="license noopener">{{ receita.imagem_licenca }}</a></p>
+            {% endif %}
+            {% if receita.nome_pessoa %}
+            <section class="content-card">
+                <h2>Sobre esta receita</h2>
+                <p>Enviada por <strong>{{ receita.nome_pessoa }}</strong></p>
+            </section>
+            {% endif %}
+            <section class="content-card">
+                <h2>Informações da receita</h2>
+                <dl class="recipe-meta-list">
+                    {% if receita.tempo_preparo %}<div><dt>Tempo de preparo</dt><dd>{{ receita.tempo_preparo }}</dd></div>{% endif %}
+                    {% if receita.rendimento %}<div><dt>Rendimento</dt><dd>{{ receita.rendimento }}</dd></div>{% endif %}
+                    {% if receita.dificuldade %}<div><dt>Dificuldade</dt><dd>{{ receita.get_dificuldade_display }}</dd></div>{% endif %}
+                    {% if receita.categoria %}<div><dt>Categoria</dt><dd>{{ receita.categoria.nome }}</dd></div>{% endif %}
+                </dl>
+                {% if not receita.tempo_preparo and not receita.rendimento and not receita.dificuldade and not receita.categoria %}
+                <p>Informações adicionais ainda não cadastradas.</p>
+                {% endif %}
+            </section>
+        </div>
+        <div>
+            <section class="content-card">
+                <h2>Ingredientes</h2>
+                <ul class="ingredient-list">
+                    {% for ingrediente in ingredientes %}
+                    <li>{{ ingrediente }}</li>
+                    {% empty %}
+                    <li>Ingredientes não informados.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            <section class="content-card">
+                <h2>Modo de preparo</h2>
+                <div class="recipe-instructions">{{ receita.modo_preparo|linebreaksbr }}</div>
+                {% if receita.complemento_modo_preparo %}
+                <div class="recipe-instructions">{{ receita.complemento_modo_preparo|linebreaksbr }}</div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+    <section class="content-card timer-card">
+        <h2>Cronômetro culinário</h2>
+        <p>Use temporizadores separados para forno, descanso e cozimento.</p>
+        <div class="timer-grid">
+            <div class="timer-item" data-segundos="900">
+                <label>Forno / cozimento</label>
+                <strong class="timer-display">15:00</strong>
+                <div class="timer-controls">
+                    <button type="button" class="button timer-start">Iniciar</button>
+                    <button type="button" class="button button-secondary timer-reset">Zerar</button>
+                </div>
+            </div>
+            <div class="timer-item" data-segundos="600">
+                <label>Descanso</label>
+                <strong class="timer-display">10:00</strong>
+                <div class="timer-controls">
+                    <button type="button" class="button timer-start">Iniciar</button>
+                    <button type="button" class="button button-secondary timer-reset">Zerar</button>
+                </div>
+            </div>
+            <div class="timer-item" data-segundos="300">
+                <label>Preparação rápida</label>
+                <strong class="timer-display">05:00</strong>
+                <div class="timer-controls">
+                    <button type="button" class="button timer-start">Iniciar</button>
+                    <button type="button" class="button button-secondary timer-reset">Zerar</button>
+                </div>
+            </div>
+        </div>
     </section>
-    <footer>
-       <p>&copy; 2024 Sabores Caseiros</p>
-   <p>Feito por Androlas</p>
-      <p><a href="/receitas/acesso" class="back-to-home">Voltar para a Tela Inicial</a></p>
-           </footer>
-</body>
-</html>
+    <section class="content-card reviews-card">
+        <h2>Avaliações e comentários</h2>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'avaliar_receita' receita.id %}" class="review-form">
+            {% csrf_token %}
+            {{ avaliacao_form.as_p }}
+            <button class="button" type="submit">{% if avaliacao_usuario %}Atualizar avaliação{% else %}Enviar avaliação{% endif %}</button>
+        </form>
+        {% else %}
+        <p><a href="{% url 'login' %}?next={{ request.path }}">Entre na sua conta</a> para avaliar esta receita e deixar um comentário.</p>
+        {% endif %}
+        <div class="review-list">
+            {% for avaliacao in avaliacoes %}
+            <article class="review-item">
+                <p class="review-rating" aria-label="{{ avaliacao.nota }} de 5 estrelas">{% for estrela in "12345" %}{% if forloop.counter <= avaliacao.nota %}★{% else %}☆{% endif %}{% endfor %}</p>
+                <p class="review-author"><strong>{{ avaliacao.usuario.username }}</strong> · {{ avaliacao.criado_em|date:"d/m/Y" }}</p>
+                {% if avaliacao.comentario %}<p>{{ avaliacao.comentario|linebreaksbr }}</p>{% endif %}
+            </article>
+            {% empty %}
+            <p class="empty-state">Seja a primeira pessoa a avaliar esta receita.</p>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="content-card community-suggestions">
+        <h2>Sugestões da comunidade</h2>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'sugerir_melhoria_receita' receita.id %}" class="review-form">
+            {% csrf_token %}
+            {{ sugestao_receita_form.as_p }}
+            <button class="button" type="submit">Publicar sugestão</button>
+        </form>
+        {% else %}
+        <p><a href="{% url 'login' %}?next={{ request.path }}">Entre na sua conta</a> para sugerir melhorias nesta receita.</p>
+        {% endif %}
+        <div class="suggestion-list">
+            {% for sugestao in sugestoes_comunidade %}
+            <article class="suggestion-item">
+                <p><strong>{{ sugestao.usuario.username }}</strong> · {{ sugestao.criada_em|date:"d/m/Y" }}</p>
+                <p>{{ sugestao.texto|linebreaksbr }}</p>
+            </article>
+            {% empty %}
+            <p class="empty-state">Ainda não há sugestões para esta receita.</p>
+            {% endfor %}
+        </div>
+    </section>
+    <div class="button-row"><a class="button button-secondary" href="{% url 'acesso' %}">Voltar às categorias</a></div>
+</article>
+<script>
+(function () {
+    document.querySelectorAll('.timer-item').forEach(function (item) {
+        var inicial = Number(item.dataset.segundos);
+        var restante = inicial;
+        var intervalo = null;
+        var display = item.querySelector('.timer-display');
+        var iniciar = item.querySelector('.timer-start');
+        function mostrar() {
+            var minutos = Math.floor(restante / 60);
+            var segundos = restante % 60;
+            display.textContent = String(minutos).padStart(2, '0') + ':' + String(segundos).padStart(2, '0');
+        }
+        iniciar.addEventListener('click', function () {
+            if (intervalo) {
+                clearInterval(intervalo);
+                intervalo = null;
+                iniciar.textContent = 'Continuar';
+                return;
+            }
+            iniciar.textContent = 'Pausar';
+            intervalo = setInterval(function () {
+                if (restante > 0) {
+                    restante -= 1;
+                    mostrar();
+                } else {
+                    clearInterval(intervalo);
+                    intervalo = null;
+                    iniciar.textContent = 'Iniciar';
+                    display.textContent = 'Concluído';
+                }
+            }, 1000);
+        });
+        item.querySelector('.timer-reset').addEventListener('click', function () {
+            if (intervalo) clearInterval(intervalo);
+            intervalo = null;
+            restante = inicial;
+            iniciar.textContent = 'Iniciar';
+            mostrar();
+        });
+    });
+})();
+</script>
+{% endblock %}

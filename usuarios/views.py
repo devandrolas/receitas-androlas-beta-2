@@ -5,10 +5,11 @@ from django.shortcuts import redirect
 from django.contrib import messages
 from django.contrib.messages import constants
 from django.contrib import auth
+from receitas.models import Favorito, HistoricoVisualizacao, ReceitaPreparada
 # Create your views here.
 def cadastro(request):
     if request.method == 'GET':
-        return render(request, 'cadastro.html')
+        return render(request, 'pages/cadastro.html')
     else:
         username = request.POST.get('username')
         senha = request.POST.get('senha')
@@ -49,7 +50,7 @@ def cadastro(request):
 
 def logar(request):
     if request.method == 'GET':
-        return render(request, 'login.html')
+        return render(request, 'pages/login.html')
     elif request.method == 'POST':
         username = request.POST.get('username')
         senha = request.POST.get('senha')
@@ -58,7 +59,7 @@ def logar(request):
         if user:
             auth.login(request, user)
             messages.add_message(request, constants.SUCCESS, 'Logado!')
-            return redirect('/receitas/home')  # Corrigido para redirect()
+            return redirect('home')
         else:
             messages.add_message(
                 request, constants.ERROR, 'Username ou senha inválidos'
@@ -69,3 +70,16 @@ def logar(request):
 def logout(request):
     auth.logout(request)
     return redirect('/usuarios/logar')
+
+
+def perfil(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+    favoritos = Favorito.objects.filter(usuario=request.user).select_related('receita', 'receita__categoria')
+    preparadas = ReceitaPreparada.objects.filter(usuario=request.user).select_related('receita', 'receita__categoria')
+    historico = HistoricoVisualizacao.objects.filter(usuario=request.user).select_related('receita', 'receita__categoria')
+    return render(request, 'pages/perfil.html', {
+        'favoritos': favoritos,
+        'preparadas': preparadas,
+        'historico': historico,
+    })

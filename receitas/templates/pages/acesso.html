@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Categorias | Sabores Caseiros{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <p class="eyebrow">Encontre seu próximo preparo</p>
+    <h1 class="page-title">Escolha uma categoria</h1>
+    <p class="page-intro">Da primeira fornada do dia até a sobremesa, explore receitas para todos os momentos.</p>
+    <div class="recipe-grid">
+        <article class="recipe-card"><a href="{% url 'paes' %}"><div class="recipe-card-content"><p class="eyebrow">Fresquinhos e caseiros</p><h2>Pães</h2><p>Receitas para o café da manhã e para acompanhar a refeição.</p><span class="text-link">Ver pães</span></div></a></article>
+        <article class="recipe-card"><a href="{% url 'bolos' %}"><div class="recipe-card-content"><p class="eyebrow">Para celebrar</p><h2>Bolos</h2><p>Clássicos fofinhos e sabores especiais para qualquer ocasião.</p><span class="text-link">Ver bolos</span></div></a></article>
+        <article class="recipe-card"><a href="{% url 'outras_sobremesas' %}"><div class="recipe-card-content"><p class="eyebrow">Um toque doce</p><h2>Outras sobremesas</h2><p>Ideias para adoçar a rotina e os momentos especiais.</p><span class="text-link">Ver sobremesas</span></div></a></article>
+        <article class="recipe-card"><a href="{% url 'outras_massas_e_salgados' %}"><div class="recipe-card-content"><p class="eyebrow">Para compartilhar</p><h2>Massas e salgados</h2><p>Opções saborosas para o lanche, almoço e encontro com amigos.</p><span class="text-link">Ver massas e salgados</span></div></a></article>
+        <article class="recipe-card"><a href="{% url 'receitas_economicas' %}"><div class="recipe-card-content"><p class="eyebrow">Ingredientes acessíveis</p><h2>Receitas econômicas</h2><p>Pratos saborosos com bom rendimento e custo reduzido.</p><span class="text-link">Ver receitas econômicas</span></div></a></article>
+    </div>
+    <div class="button-row"><a class="button button-secondary" href="{% url 'buscar_receitas' %}">Buscar uma receita</a></div>
+</section>
+{% endblock %}

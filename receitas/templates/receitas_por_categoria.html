@@ -1,26 +1,26 @@
-<!-- receitas_por_categoria.html -->
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Receitas da Categoria {{ categoria.nome }}</title>
-</head>
-<body>
-    <h1>Receitas da Categoria {{ categoria.nome }}</h1>
+{% extends "base.html" %}
 
-    <ul>
+{% block title %}Receitas de {{ categoria.nome }} | Sabores Caseiros{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <p class="eyebrow">Explore o catálogo</p>
+    <h1 class="page-title">Receitas de {{ categoria.nome }}</h1>
+    <div class="recipe-grid">
         {% for receita in receitas %}
-            <li>
-                <h2>{{ receita.nome }}</h2>
-                <p><strong>Ingredientes:</strong> {{ receita.ingredientes }}</p>
-                <p><strong>Modo de Preparo:</strong> {{ receita.modo_preparo }}</p>
-                <p><strong>Categoria:</strong> {{ receita.categoria }}</p>
-                <p><strong>Enviado por:</strong> {{ receita.nome_pessoa }}</p>
-                <p><strong>Email:</strong> {{ receita.email }}</p>
-            </li>
+        <article class="recipe-card">
+            <a href="{% url 'exibir_receita' num_receita=receita.id %}">
+                <img src="{{ receita.imagem_url }}" alt="{{ receita.nome }}" loading="lazy">
+                <div class="recipe-card-content">
+                    <h2>{{ receita.nome }}</h2>
+                    <span class="text-link">Ver receita</span>
+                </div>
+            </a>
+        </article>
         {% empty %}
-            <li>Nenhuma receita encontrada para esta categoria.</li>
+        <p class="empty-state">Nenhuma receita encontrada nesta categoria.</p>
         {% endfor %}
-    </ul>
-</body>
-</html>
+    </div>
+    <div class="button-row"><a class="button button-secondary" href="{% url 'acesso' %}">Ver categorias</a></div>
+</section>
+{% endblock %}

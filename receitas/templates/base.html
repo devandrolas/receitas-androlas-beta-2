@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#183c32">
+    <title>{% block title %}Sabores Caseiros{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'receitas/site.css' %}">
+    <script>
+        (function () {
+            var tema = localStorage.getItem('sabores-tema');
+            if (tema === 'escuro') document.documentElement.setAttribute('data-theme', 'escuro');
+        })();
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="{% url 'home' %}" aria-label="Sabores Caseiros — início">
+                <span class="brand-mark" aria-hidden="true">SC</span>
+                <span>Sabores <strong>Caseiros</strong></span>
+            </a>
+            <nav class="site-nav" aria-label="Navegação principal">
+                <a href="{% url 'home' %}">Início</a>
+                <a href="{% url 'acesso' %}">Categorias</a>
+                <a href="{% url 'buscar_receitas' %}">Buscar receitas</a>
+                <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Alternar modo escuro">☾</button>
+            </nav>
+        </div>
+    </header>
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <a class="footer-brand" href="{% url 'home' %}">Sabores Caseiros</a>
+        <p>Receitas de família, feitas para compartilhar.</p>
+        <small>&copy; 2024 Sabores Caseiros · Feito por André</small>
+    </footer>
+    <script>
+        (function () {
+            var botao = document.getElementById('theme-toggle');
+            if (!botao) return;
+            var escuro = document.documentElement.getAttribute('data-theme') === 'escuro';
+            function atualizar() {
+                botao.textContent = escuro ? '☀' : '☾';
+                botao.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+                botao.setAttribute('aria-label', escuro ? 'Ativar modo claro' : 'Ativar modo escuro');
+            }
+            atualizar();
+            botao.addEventListener('click', function () {
+                escuro = !escuro;
+                if (escuro) {
+                    document.documentElement.setAttribute('data-theme', 'escuro');
+                    localStorage.setItem('sabores-tema', 'escuro');
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('sabores-tema', 'claro');
+                }
+                atualizar();
+            });
+        })();
+    </script>
+</body>
+</html>

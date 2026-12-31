@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Sabores Caseiros | Receitas de família{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+    <div class="hero-inner">
+        <div class="home-account">
+            {% if user.is_authenticated %}
+            <span class="home-account-label">Olá, {{ user.username }}</span>
+            <a class="home-profile-icon" href="{% url 'perfil' %}" aria-label="Abrir seu perfil">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5"></circle>
+                    <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
+                </svg>
+            </a>
+            <a class="home-account-link" href="{% url 'logout' %}">Sair</a>
+            {% else %}
+            <a class="home-account-button" href="{% url 'login' %}">Logar</a>
+            <a class="home-account-button home-account-signup" href="{% url 'cadastro' %}">Cadastrar</a>
+            {% endif %}
+        </div>
+        <p class="eyebrow">Um catálogo feito com carinho</p>
+        <h1 class="hero-title">Receitas simples.<br>Memórias deliciosas.</h1>
+        <p class="hero-copy">Encontre aquele sabor de casa entre pães, bolos, sobremesas e pratos para compartilhar à mesa.</p>
+        <a class="button" href="{% url 'acesso' %}">Explorar receitas</a>
+    </div>
+</section>
+<section class="home-section" id="sobre">
+    <div class="about-panel">
+        <div>
+            <p class="eyebrow">Nossa cozinha</p>
+            <h2 class="section-heading">Feito para cozinhar junto</h2>
+            <p>Este catálogo reúne receitas caseiras para inspirar suas próximas refeições. Explore preparos de família, descubra novos favoritos e transforme ingredientes simples em bons momentos.</p>
+        </div>
+        <p class="about-note">“A melhor receita é aquela que ganha uma história quando chega à mesa.”</p>
+    </div>
+</section>
+<section class="home-section" id="receitas">
+    <p class="eyebrow">Acabaram de chegar</p>
+    <h2 class="section-heading">Receitas recentes</h2>
+    <p class="page-intro">As novidades mais fresquinhas da nossa comunidade.</p>
+    <div class="recipe-grid">
+        {% for receita in receitas_recentes %}
+        <article class="recipe-card">
+            <a href="{% url 'exibir_receita' receita.id %}">
+                <img src="{{ receita.imagem_url }}" alt="{{ receita.nome }}" loading="lazy">
+                <div class="recipe-card-content">
+                    <h2>{{ receita.nome }}</h2>
+                    {% if receita.categoria %}<p>{{ receita.categoria.nome }}</p>{% endif %}
+                    <span class="text-link">Ver receita</span>
+                </div>
+            </a>
+            {% if receita.imagem_credito %}
+            <small class="credit">Imagem: {{ receita.imagem_credito }} · <a href="{{ receita.imagem_fonte_url }}" target="_blank" rel="noopener">fonte</a> · <a href="{{ receita.imagem_licenca_url }}" target="_blank" rel="license noopener">{{ receita.imagem_licenca }}</a></small>
+            {% endif %}
+        </article>
+        {% empty %}
+            <p class="empty-state">Ainda não há receitas para mostrar. Volte em breve para conferir as novidades.</p>
+        {% endfor %}
+    </div>
+</section>
+<section class="home-section">
+    <p class="eyebrow">Queridinhas da comunidade</p>
+    <h2 class="section-heading">Receitas populares</h2>
+    <p class="page-intro">As receitas que mais recebem avaliações e são salvas pelos cozinheiros.</p>
+    <div class="recipe-grid">
+            {% for receita in receitas_populares %}
+            <article class="recipe-card">
+                <a href="{% url 'exibir_receita' receita.id %}">
+                    <img src="{{ receita.imagem_url }}" alt="{{ receita.nome }}" loading="lazy">
+                    <div class="recipe-card-content">
+                        <h2>{{ receita.nome }}</h2>
+                        <p>{{ receita.popularidade }} {% if receita.popularidade == 1 %}interação{% else %}interações{% endif %}</p>
+                        <span class="text-link">Ver receita</span>
+                    </div>
+                </a>
+            </article>
+            {% empty %}
+            <p class="empty-state">As receitas populares aparecerão aqui conforme a comunidade avaliar e salvar seus pratos favoritos.</p>
+            {% endfor %}
+    </div>
+</section>
+<section class="home-section">
+    <div class="about-panel">
+        <div>
+            <p class="eyebrow">Participe</p>
+            <h2 class="section-heading">Uma receita ou ideia para dividir?</h2>
+            <p>Ajude a deixar nosso catálogo ainda mais gostoso: envie uma receita ou mande uma sugestão.</p>
+        </div>
+        <div class="button-row">
+            <a class="button" href="{% url 'adicionar_receita' %}">Adicionar receita</a>
+            <a class="button button-secondary" href="{% url 'sugestao' %}">Enviar sugestão</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

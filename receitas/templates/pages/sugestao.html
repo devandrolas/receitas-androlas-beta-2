@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Enviar sugestão | Sabores Caseiros{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <p class="eyebrow">Ajude a melhorar o catálogo</p>
+    <h1 class="page-title">Enviar uma sugestão</h1>
+    <p class="page-intro">Sua ideia é bem-vinda. Conte para a gente o que gostaria de ver por aqui.</p>
+    <div class="form-card">
+        {% if messages %}
+            {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+        {% endif %}
+        <form method="post" action="{% url 'sugestao' %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="button-row">
+                <button class="button" type="submit">Enviar sugestão</button>
+                <a class="button button-secondary" href="{% url 'home' %}">Voltar ao início</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

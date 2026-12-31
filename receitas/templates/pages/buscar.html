@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar receitas | Sabores Caseiros{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+    <p class="eyebrow">Encontre algo gostoso</p>
+    <h1 class="page-title">Buscar receitas</h1>
+    <p class="page-intro">Digite o nome de um prato para encontrar a receita que está procurando.</p>
+    <form class="search-form" action="{% url 'buscar_receitas' %}" method="get" role="search">
+        <label class="sr-only" for="busca">Nome da receita</label>
+        <input type="search" id="busca" name="q" value="{{ termo_busca|default:'' }}" placeholder="Ex.: pão caseiro">
+        <button class="button" type="submit">Buscar</button>
+    </form>
+    <div class="recipe-grid">
+        {% for receita in receitas %}
+        <article class="recipe-card">
+            <a href="{% url 'exibir_receita' num_receita=receita.id %}">
+                <img src="{{ receita.imagem_url }}" alt="{{ receita.nome }}" loading="lazy">
+                <div class="recipe-card-content"><h2>{{ receita.nome }}</h2><span class="text-link">Ver receita</span></div>
+            </a>
+        </article>
+        {% empty %}
+        <p class="empty-state">Nenhuma receita encontrada. Tente buscar por outro nome.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
