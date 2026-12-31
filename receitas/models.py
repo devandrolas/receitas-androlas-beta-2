@@ -56,7 +56,9 @@ class Receita(models.Model):
             return ''
         if self.imagem.name.startswith(('http://', 'https://')):
             return self.imagem.name
-        return f'{self.imagem.url}?v={self.imagem.size}'
+        if not self.imagem.storage.exists(self.imagem.name):
+            return f'{settings.STATIC_URL}receitas/sem-imagem.svg'
+        return self.imagem.url
 
 
 class Favorito(models.Model):

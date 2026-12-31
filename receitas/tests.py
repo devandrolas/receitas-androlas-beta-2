@@ -70,6 +70,20 @@ class AdicionarReceitaImagemTests(TestCase):
 
         self.assertEqual(receita.imagem_url, url)
 
+    def test_missing_local_image_uses_placeholder_instead_of_raising(self):
+        receita = Receita(
+            nome='Receita sem arquivo',
+            ingredientes='Farinha',
+            modo_preparo='Misture',
+            imagem='ADICIONAR',
+        )
+        receita.save()
+
+        response = self.client.get(reverse('home'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '/static/receitas/sem-imagem.svg')
+
     def test_upload_uses_recipe_id_in_filename(self):
         user = get_user_model().objects.create_user(username='teste', password='senha')
         self.client.force_login(user)
@@ -113,7 +127,7 @@ class AdicionarReceitaImagemTests(TestCase):
                 )
                 self.assertEqual(
                     receita.imagem_url,
-                    f'/media/receitas/receita{receita.pk}.jfif?v={receita.imagem.size}',
+                    f'/media/receitas/receita{receita.pk}.jfif',
                 )
                 self.assertTrue(receita.imagem.storage.exists(receita.imagem.name))
 
